@@ -1,34 +1,55 @@
-import { Injectable } from '@nestjs/common';
+import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { CreatePostagemDto } from './dto/create-postagem.dto';
 import { UpdatePostagemDto } from './dto/update-postagem.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { ILike, Repository } from 'typeorm';
 import { Postagem } from './entities/postagem.entity';
 
 @Injectable()
 export class PostagemService {
   constructor(
-  @InjectRepository(Postagem)
-  private postagemRepository: Repository<Postagem>,
-) {}
-  create(createPostagemDto: CreatePostagemDto) {
-  const novaPostagem = this.postagemRepository.create(createPostagemDto);
-return this.postagemRepository.save(novaPostagem);
+    @InjectRepository(Postagem)
+    private postagemRepository: Repository<Postagem>,
+  ) {}
+
+  async findAll(): Promise<Postagem[]> {
+    return await this.postagemRepository.find();
   }
 
-  async findAll() {
-  return this.postagemRepository.find();
-}
+  async findById(id: number): Promise<Postagem> {
+    const postagem = await this.postagemRepository.findOne({
+      where: { id },
+    });
 
-  findOne(id: number) {
-    return `This action returns a #${id} postagem`;
+    if (!postagem) {
+      throw new HttpException('Postagem não encontrada!', HttpStatus.NOT_FOUND);
+    }
+
+    return postagem;
   }
 
-  update(id: number, updatePostagemDto: UpdatePostagemDto) {
-    return `This action updates a #${id} postagem`;
+  async findByTitulo(titulo: string): Promise<Postagem[]> {
+    return await this.postagemRepository.find({
+      where: {
+        titulo: ILike(`%${titulo}%`),
+      },
+    });
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} postagem`;
+  async create(postagem: CreatePostagemDto): Promise<Postagem> {
+    const novaPostagem = this.postagemRepository.create(postagem);
+    return await this.postagemRepository.save(novaPostagem);
+  }
+
+  async update(postagem: UpdatePostagemDto): Promise<Postagem> {
+    await this.findById(postagem.id);
+
+    const postagemAtualizada = this.postagemRepository.create(postagem);
+    return await this.postagemRepository.save(postagemAtualizada);
+  }
+
+  async delete(id: number) {
+    await this.findById(id);
+    await this.postagemRepository.delete(id);
   }
 }

@@ -1,4 +1,5 @@
-import { PartialType } from '@nestjs/mapped-types';
-import { CreatePostagemDto } from './create-postagem.dto';
-
-export class UpdatePostagemDto extends PartialType(CreatePostagemDto) {}
+export class UpdatePostagemDto {
+  id: number;
+  titulo: string;
+  texto: string;
+}
