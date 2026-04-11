@@ -1,6 +1,12 @@
-import { Column, Entity, PrimaryGeneratedColumn } from 'typeorm';
+import {
+  Column,
+  Entity,
+  ManyToOne,
+  PrimaryGeneratedColumn,
+} from 'typeorm';
+import { Tema } from '../../tema/entities/tema.entity';
 
-@Entity('tb_postagens')
+@Entity({ name: 'tb_postagens' })
 export class Postagem {
   @PrimaryGeneratedColumn()
   id: number;
@@ -10,4 +16,15 @@ export class Postagem {
 
   @Column({ length: 1000, nullable: false })
   texto: string;
+
+  @Column({
+    type: 'timestamp',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  data: Date;
+
+  @ManyToOne(() => Tema, (tema) => tema.postagens, {
+    onDelete: 'CASCADE',
+  })
+  tema: Tema;
 }
